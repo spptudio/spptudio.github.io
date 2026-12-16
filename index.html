@@ -78,15 +78,17 @@
     --bg-elevated: #262422;
     --fg: #f3f0ea;
     --fg-dim: #8a8580;
+    --fg-soft: #bdbab3;
     --accent: #e8b13a;
     --line: rgba(243,240,234,0.08);
+    --line-strong: rgba(243,240,234,0.16);
+    --gutter: clamp(20px, 4vw, 64px);
+    --maxw: 1680px;
     --sans: -apple-system, "Pretendard", "Helvetica Neue", Arial, sans-serif;
   }
 
   *{ margin:0; padding:0; box-sizing:border-box; }
-
   html{ scroll-behavior:smooth; }
-
   body{
     background:var(--bg);
     color:var(--fg);
@@ -96,7 +98,6 @@
     word-break:keep-all;
     -webkit-font-smoothing:antialiased;
   }
-
   body::after{
     content:"";
     position:fixed; inset:0;
@@ -106,570 +107,371 @@
     mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-
   a{ color:inherit; text-decoration:none; }
 
-  .wrap{
-    max-width:1200px;
-    margin:0 auto;
-    padding:0 32px;
-  }
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 var(--gutter); }
 
+  /* ---------- Header ---------- */
   header{
-    position:sticky; top:0;
+    position:fixed; top:0; left:0; right:0;
     z-index:100;
-    background:rgba(28,27,26,0.85);
-    backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(28,27,26,0.75), rgba(28,27,26,0));
   }
-
   .nav{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:22px 32px;
-    max-width:1200px;
-    margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px var(--gutter); max-width:var(--maxw); margin:0 auto;
   }
-
-  .logo{
-    font-size:22px;
-    font-weight:800;
-    letter-spacing:-0.02em;
-    color:var(--fg);
-  }
-  .logo span { color:var(--accent); }
-
-  .logo-img{
-    height:34px;
-    width:auto;
-    display:block;
-  }
-
-  .nav-links{ display:flex; gap:36px; align-items:center; }
-
+  .logo-img{ height:34px; width:auto; display:block; filter:drop-shadow(0 1px 8px rgba(0,0,0,0.45)); }
+  .nav-links{ display:flex; gap:32px; align-items:center; }
   .nav-links a{
-    font-size:14px;
-    font-weight: 500;
-    color:var(--fg-dim);
-    transition:color 0.25s;
+    font-size:14px; font-weight:500; color:var(--fg-soft);
+    transition:color .25s;
   }
-
   .nav-links a:hover{ color:var(--fg); }
-  
-  .nav-links a.nav-cta {
-    background: var(--accent);
-    color: #1c1b1a;
-    padding: 6px 16px;
-    border-radius: 50px;
-    font-weight: 700;
+  .nav-links a.nav-cta{
+    background:var(--accent); color:#1c1b1a;
+    padding:7px 18px; border-radius:50px; font-weight:700;
   }
-  .nav-links a.nav-cta:hover {
-    background: #fff;
+  .nav-links a.nav-cta:hover{ background:#fff; color:#1c1b1a; }
+  .nav-mobile-cta{
+    display:none;
+    background:var(--accent); color:#1c1b1a;
+    padding:7px 16px; border-radius:50px; font-size:13px; font-weight:700;
   }
 
+  /* ---------- Hero ---------- */
   .hero{
-    min-height:85vh;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    padding:120px 0 60px;
     position:relative;
+    height:100vh; height:100svh; min-height:560px;
+    display:flex; align-items:flex-end;
+    overflow:hidden;
+    background:var(--bg) url("assets/hero-poster.jpg") center/cover no-repeat;
   }
-
-  .hero-eyebrow{
-    font-size:14px;
-    letter-spacing:0.1em;
-    font-weight:600;
-    color:var(--accent);
-    margin-bottom:20px;
+  .hero-bg{
+    position:absolute; top:50%; left:50%;
+    width:max(100vw, 177.78svh); height:max(56.25vw, 100svh);
+    transform:translate(-50%, -50%);
+    border:0; pointer-events:none;
+    opacity:0; transition:opacity .9s ease;
   }
-
-  .hero h1{
-    font-size:clamp(36px, 5.5vw, 68px);
-    font-weight:800;
-    line-height:1.2;
-    letter-spacing:-0.03em;
-    max-width:24ch;
+  .hero-bg.is-playing{ opacity:1; }
+  /* 영상은 가리지 않고, 메뉴(상단)와 문구(하단)만 살짝 받쳐줌 */
+  .hero::before{
+    content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 22%),
+      linear-gradient(0deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 56%);
   }
-
-  .hero h1 em{
-    font-style:normal;
-    color:var(--accent);
+  .hero-inner{
+    position:relative; z-index:2;
+    width:100%; max-width:var(--maxw); margin:0 auto;
+    padding:120px var(--gutter) clamp(40px, 7vh, 76px);
+    display:flex; justify-content:space-between; align-items:flex-end; gap:32px; flex-wrap:wrap;
   }
-
+  .hero-copy{ max-width:900px; }
+  .hero-title{ line-height:0; }
+  .hero-title img{
+    width:clamp(260px, 26vw, 420px); height:auto; display:block;
+    filter:drop-shadow(0 2px 14px rgba(0,0,0,0.4));
+  }
+  .hero-tag{
+    margin-top:26px; font-size:clamp(20px, 2vw, 30px); font-weight:600;
+    letter-spacing:-0.01em; line-height:1.5; text-shadow:0 1px 14px rgba(0,0,0,0.55);
+  }
+  .hero-tag em{ font-style:normal; color:var(--accent); }
   .hero-sub{
-    margin-top:32px;
-    max-width:640px;
-    font-size:18px;
-    color:#bdbab3;
-    line-height:1.8;
+    margin-top:14px; font-size:clamp(14px, 1.1vw, 17px); font-weight:400;
+    color:#d9d5cd; line-height:1.7; text-shadow:0 1px 12px rgba(0,0,0,0.55);
   }
-
-  .hero-profile-tags {
-    margin-top: 24px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .hero-profile-tags span {
-    font-size: 12px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--line);
-    padding: 4px 12px;
-    border-radius: 4px;
-    color: #bdbab3;
-  }
-
-  .hero-role{
-    margin-top:40px;
-    display:flex;
-    flex-direction: column;
-    gap:8px;
-    font-size:14px;
-    color:var(--fg-dim);
-    border-left: 2px solid var(--accent);
-    padding-left: 16px;
-  }
-
-  .hero-role span{ color:var(--fg); font-weight: 500; }
-
-  .hero-cta{
-    margin-top:40px;
-    display:flex;
-    flex-wrap:wrap;
-    gap:14px;
-  }
+  .hero-cta{ display:flex; flex-wrap:wrap; gap:12px; }
 
   .btn{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    min-height:52px;
-    padding:0 28px;
-    border:1px solid var(--line);
-    border-radius:100px;
-    font-size:15px;
-    font-weight: 600;
-    transition:all 0.3s;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:52px; padding:0 28px;
+    border:1px solid var(--line-strong); border-radius:100px;
+    font:inherit; font-size:15px; font-weight:600; transition:all .3s; cursor:pointer;
+    background:rgba(28,27,26,0.35); color:var(--fg);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
   }
-
   .btn.primary{
-    background:var(--accent);
-    color:#1c1b1a;
-    border-color:var(--accent);
-    font-weight:700;
+    background:var(--accent); color:#1c1b1a; border-color:var(--accent); font-weight:700;
   }
+  .btn:hover{ border-color:var(--accent); color:var(--accent); }
+  .btn.primary:hover{ background:transparent; color:var(--accent); }
 
-  .btn:hover{
-    border-color:var(--accent);
-    color:var(--accent);
+  /* 릴 전체 보기 모달 */
+  .reel-modal{
+    position:fixed; inset:0; z-index:300;
+    background:rgba(0,0,0,0.88);
+    display:none; align-items:center; justify-content:center;
+    padding:clamp(16px, 4vw, 56px);
   }
-
-  .btn.primary:hover{
-    background:transparent;
-    color:var(--accent);
+  .reel-modal.is-open{ display:flex; }
+  .reel-modal-inner{ position:relative; width:min(1500px, 100%, calc((100svh - 120px) * 1.7778)); aspect-ratio:16/9; }
+  .reel-modal iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; border-radius:12px; background:#000; }
+  .reel-close{
+    position:absolute; top:-44px; right:0;
+    font:inherit; font-size:14px; font-weight:600; color:var(--fg);
+    background:transparent; border:0; cursor:pointer; padding:6px 2px;
   }
+  .reel-close:hover{ color:var(--accent); }
 
-  .section{
-    padding:100px 0;
-    border-top:1px solid var(--line);
+  /* ---------- Sections ---------- */
+  .section{ padding:clamp(80px, 9vw, 140px) 0; }
+  .section + .section{ border-top:1px solid var(--line); }
+  .sec-label{
+    font-size:12px; font-weight:700; letter-spacing:0.16em;
+    color:var(--accent); margin-bottom:14px;
   }
-
-  .section.sub-section{
-    padding:64px 0;
-  }
-
   .section-head{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-end;
-    margin-bottom:48px;
-    gap:24px;
+    display:flex; justify-content:space-between; align-items:flex-end;
+    gap:24px; margin-bottom:40px; flex-wrap:wrap;
   }
-
   .section-title{
-    font-size:clamp(28px, 4vw, 44px);
-    font-weight:800;
-    letter-spacing:-0.02em;
+    font-size:clamp(36px, 5.6vw, 80px);
+    font-weight:800; letter-spacing:-0.03em; line-height:1.08;
   }
+  .section-note{ font-size:14px; color:var(--fg-dim); max-width:360px; }
 
-  .section-note{
-    font-size:14px;
-    color:var(--fg-dim);
-    text-align:right;
+  /* ---------- Work ---------- */
+  .filters{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+  .filter-btn{
+    font:inherit; font-size:13px; font-weight:600;
+    color:var(--fg-soft); background:transparent;
+    border:1px solid var(--line-strong); border-radius:100px;
+    padding:8px 18px; cursor:pointer; transition:all .25s;
   }
+  .filter-btn:hover{ border-color:var(--accent); color:var(--accent); }
+  .filter-btn.is-on{ background:var(--accent); border-color:var(--accent); color:#1c1b1a; }
 
-  .intro-video-section{
-    display:flex;
-    justify-content:center;
+  .works-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+  .works-grid.is-featured .work-card:not(.is-hidden):first-child{
+    grid-column:1 / span 2; grid-row:1 / span 2; aspect-ratio:auto;
   }
-
-  .intro-video-wrap{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:20px;
-    max-width:360px;
-    width:100%;
-  }
-
-  .intro-video{
-    width:100%;
-    aspect-ratio:9/16;
-    border-radius:20px;
-    border:1px solid var(--line);
-    background:var(--bg-elevated);
-  }
-
-  .intro-video-caption{
-    text-align:center;
-  }
-
-  .works-grid{
-    display:grid;
-    grid-template-columns:repeat(2, 1fr);
-    gap:16px;
-  }
-
+  .works-grid.is-featured .work-card:first-child .work-title{ font-size:clamp(20px, 2vw, 30px); }
+  .works-grid.is-featured .work-card:first-child{ padding:32px; }
   .work-card{
     background:var(--bg-elevated);
-    background-size:cover;
-    background-position:center;
-    padding:24px;
-    position:relative;
+    background-size:cover; background-position:center;
+    padding:22px; position:relative;
     aspect-ratio:16/9;
-    display:flex;
-    flex-direction:column;
-    justify-content:flex-end;
-    border-radius: 12px;
-    border: 2px solid var(--bg);
-    
-    /* 💡 테두리 버그 완벽 해결을 위한 핵심 마스킹 레이어 속성 추가 */
-    overflow: hidden;
-    isolation: isolate;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    transform: translateZ(0);
+    display:flex; flex-direction:column; justify-content:flex-end;
+    border-radius:12px; border:2px solid var(--bg);
+    overflow:hidden; isolation:isolate;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden;
+    transform:translateZ(0);
   }
-
+  .work-card.is-hidden{ display:none; }
   .work-card .work-frame{
-    position:absolute;
-    top:50%; left:50%;
+    position:absolute; top:50%; left:50%;
     width:101%; height:101%;
-    /* 💡 하드웨어 가속 및 의도적인 1.015배 스케일 업으로 비메오 고유의 흰색 레터박스/테두리 버그 완전 마스킹 */
     transform:translate(-50%, -50%) scale(1.015);
-    object-fit: cover;
-    outline: none;
-    border: none;
-    pointer-events:none;
-    opacity:0;
-    transition:opacity 0.3s ease;
-    z-index: 0;
+    object-fit:cover; outline:none; border:none;
+    pointer-events:none; opacity:0;
+    transition:opacity .3s ease; z-index:0;
   }
-
-  .work-card.is-active .work-frame{
-    opacity:1;
-  }
-
+  .work-card.is-active .work-frame{ opacity:1; }
   .work-card::before{
-    content:"";
-    position:absolute; inset:0;
-    background:linear-gradient(180deg, rgba(28,27,26,0) 50%, rgba(28,27,26,0.9) 100%);
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(28,27,26,0) 45%, rgba(28,27,26,0.92) 100%);
     z-index:1;
   }
-
-  .work-meta{
-    position:relative;
-    z-index:2;
-  }
-
+  .work-meta{ position:relative; z-index:2; }
   .work-type{
-    font-size:12px;
-    font-weight: 700;
-    letter-spacing:0.1em;
-    text-transform:uppercase;
-    color:var(--accent);
-    margin-bottom:2px;
-  }
-
-  .work-title{
-    font-size:20px;
-    font-weight:700;
-  }
-
-  .work-card .work-arrow{
-    position:absolute;
-    top:24px; right:24px;
-    z-index:2;
-    width:40px; height:40px;
-    border:1px solid rgba(255,255,255,0.2);
-    background: rgba(28,27,26,0.6);
-    border-radius:50%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:16px;
-    color:#fff;
-    opacity:0;
-    transform:translate(-6px, 6px);
-    transition:all 0.3s;
-  }
-
-  .work-card .work-arrow::after{ content:"↗"; }
-
-  .work-card:hover .work-arrow{
-    opacity:1;
-    transform:translate(0,0);
-    border-color:var(--accent);
-    color:var(--accent);
-  }
-
-  .process-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 12px;
-    margin-bottom: 40px;
-  }
-  .process-card {
-    background: var(--bg-elevated);
-    padding: 24px;
-    border-radius: 8px;
-    border: 1px solid var(--line);
-  }
-  .process-card .num {
-    color: var(--accent);
-    font-weight: 700;
-    font-size: 14px;
-    display: block;
-    margin-bottom: 8px;
-  }
-  .process-card .title {
-    font-weight: 700;
-    font-size: 16px;
-    color: var(--fg);
-  }
-
-  .tools-line{
-    font-size:14px;
-    color:var(--fg-dim);
-    line-height:1.8;
-    background: var(--bg-elevated);
-    padding: 24px;
-    border-radius: 8px;
-    border-left: 4px solid var(--accent);
-  }
-
-  .tools-line strong{
-    color:var(--fg);
-    font-weight:700;
-    display:block;
-    margin-bottom:8px;
-  }
-
-  .service-list{
-    display:grid;
-    grid-template-columns:repeat(3, 1fr);
-    gap:16px;
-  }
-
-  .service-card{
-    background:var(--bg-elevated);
-    padding:32px;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-  }
-
-  .service-card h3{
-    font-size:22px;
-    font-weight: 700;
-    margin-bottom:14px;
-    color: var(--accent);
-  }
-
-  .service-card p{
-    font-size:15px;
-    color:#bdbab3;
-    line-height:1.7;
-  }
-
-  .quote-box{
-    margin-top:24px;
-    padding:32px;
-    background:linear-gradient(90deg, var(--bg-elevated), #2c2925);
-    border:1px solid var(--line);
-    border-radius:12px;
-  }
-
-  .quote-box strong{
-    display:block;
-    color:var(--accent);
-    font-size:16px;
-    font-weight: 700;
-    margin-bottom:8px;
-  }
-
-  .quote-box p{
-    font-size:15px;
-    color:#bdbab3;
-    line-height:1.7;
-  }
-
-  .contact{
-    padding:120px 0;
-    text-align:center;
-    background: var(--bg-elevated);
-    border-radius: 20px;
-    margin: 60px 0;
-    border: 1px solid var(--line);
-  }
-
-  .contact-title{
-    font-size:clamp(32px, 6vw, 56px);
-    font-weight:800;
-    letter-spacing:-0.02em;
-    margin-bottom:24px;
-    line-height:1.2;
-    color:var(--fg);
-  }
-  .contact-title em { font-style: normal; color: var(--accent); }
-
-  .contact-links{
-    display:flex;
-    gap:16px;
-    justify-content:center;
-    margin-top: 32px;
-  }
-
-  .contact-links a{
-    font-size:16px;
-    font-weight: 700;
-    padding:16px 40px;
-    border:1px solid var(--line);
-    border-radius:100px;
-    transition:all 0.3s;
-  }
-
-  .contact-links a:hover{
-    border-color:var(--accent);
-    color:var(--accent);
-    background: rgba(232, 177, 58, 0.05);
-  }
-
-  .contact-links a.primary{
-    background:var(--accent);
-    color:#1c1b1a;
-    border-color:var(--accent);
-  }
-
-  .contact-links a.primary:hover{
-    background:transparent;
-    color:var(--accent);
-  }
-
-  .social-links{
-    display:flex;
-    gap:20px;
-    justify-content:center;
-    margin-top:24px;
-  }
-
-  .social-links a{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    font-size:13px;
-    font-weight:600;
-    letter-spacing:0.08em;
-    color:var(--fg-dim);
-    padding:10px 20px;
-    border:1px solid var(--line);
-    border-radius:100px;
-    transition:all 0.3s;
-    text-transform:uppercase;
-  }
-
-  .social-links a:hover{
-    border-color:var(--accent);
-    color:var(--accent);
-    background: rgba(232, 177, 58, 0.05);
-  }
-
-  .social-links svg{
-    width:16px;
-    height:16px;
-    fill:currentColor;
-    flex-shrink:0;
-  }
-
-  .social-links .icon-swap{
-    position:relative;
-    width:16px;
-    height:16px;
-    flex-shrink:0;
     display:inline-block;
+    font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+    color:#1c1b1a; background:var(--accent);
+    padding:2px 9px; border-radius:100px; margin-bottom:8px;
   }
-  .social-links .icon-swap img{
-    position:absolute;
-    top:0;
-    left:0;
-    width:16px;
-    height:16px;
-    transition:opacity 0.3s;
+  .work-title{ font-size:clamp(15px, 1.3vw, 19px); font-weight:700; line-height:1.35; }
+  .work-card .work-arrow{
+    position:absolute; top:18px; right:18px; z-index:2;
+    width:38px; height:38px;
+    border:1px solid rgba(255,255,255,0.2);
+    background:rgba(28,27,26,0.6); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; color:#fff;
+    opacity:0; transform:translate(-6px, 6px); transition:all .3s;
   }
-  .social-links .icon-swap img.hover-img{
-    opacity:0;
-  }
-  .social-links a:hover .icon-swap img.default-img{
-    opacity:0;
-  }
-  .social-links a:hover .icon-swap img.hover-img{
-    opacity:1;
-  }
+  .work-card .work-arrow::after{ content:"↗"; }
+  .work-card:hover .work-arrow{ opacity:1; transform:translate(0,0); border-color:var(--accent); color:var(--accent); }
 
-  @media (max-width: 860px){
-    .social-links{ flex-wrap:wrap; gap:12px; }
-    .social-links a{ font-size:12px; padding:8px 16px; }
-  }
+  .works-more{ margin-top:32px; text-align:center; }
+  .works-more[hidden]{ display:none; }
+  .works-more button{ font:inherit; cursor:pointer; background:transparent; color:var(--fg); }
 
+  /* ---------- About ---------- */
+  .about-grid{
+    display:grid; grid-template-columns:1.2fr 1fr; gap:64px; align-items:start;
+  }
+  .about-text p:first-child{ margin-top:0; }
+  .about-text p{ font-size:17px; color:var(--fg-soft); line-height:1.9; margin-top:22px; }
+  .about-text p strong{ color:var(--fg); font-weight:700; }
+  .fact-card{
+    background:var(--bg-elevated); border:1px solid var(--line);
+    border-radius:16px; padding:8px 28px;
+  }
+  .fact-row{
+    display:flex; justify-content:space-between; gap:20px;
+    padding:18px 0; border-bottom:1px solid var(--line); font-size:14px;
+  }
+  .fact-row:last-child{ border-bottom:none; }
+  .fact-row dt{ color:var(--fg-dim); letter-spacing:0.1em; font-size:12px; font-weight:600; flex-shrink:0; padding-top:2px; }
+  .fact-row dd{ color:var(--fg); text-align:right; }
+  .about-lead{
+    margin-top:28px; max-width:1100px;
+    font-size:clamp(26px, 3.2vw, 46px); font-weight:700; line-height:1.35; letter-spacing:-0.02em;
+  }
+  .about-lead em{ font-style:normal; color:var(--accent); }
+  .about-cols{ display:grid; grid-template-columns:1fr 1fr; gap:48px; margin-top:52px; max-width:1100px; }
+  .about-cols p{ font-size:17px; color:var(--fg-soft); line-height:1.9; }
+  @media (max-width:860px){ .about-cols{ grid-template-columns:1fr; gap:24px; } }
+
+  .steps{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
+  .step{
+    background:var(--bg-elevated); border:1px solid var(--line);
+    border-radius:12px; padding:30px 26px;
+  }
+  .step .n{ display:block; font-size:clamp(38px, 3.6vw, 56px); font-weight:800; color:var(--accent); line-height:1; letter-spacing:-0.03em; }
+  .step h3{ margin-top:22px; font-size:21px; font-weight:700; }
+  .step p{ margin-top:12px; font-size:14px; color:var(--fg-soft); line-height:1.75; }
+
+  /* ---------- Process rows ---------- */
+  .rows{ border-top:1px solid var(--line); }
+  .row{
+    display:grid; grid-template-columns:150px 1fr auto;
+    gap:28px; padding:32px 0; border-bottom:1px solid var(--line);
+    align-items:start;
+  }
+  .row-label{ font-size:12px; font-weight:700; letter-spacing:0.14em; color:var(--accent); padding-top:6px; }
+  .row-title{ font-size:24px; font-weight:700; letter-spacing:-0.01em; }
+  .row-title small{ font-size:13px; font-weight:500; color:var(--fg-dim); margin-left:10px; letter-spacing:0; }
+  .row-sub{ margin-top:6px; font-size:14px; color:var(--fg-dim); }
+  .row-desc{ margin-top:12px; font-size:15px; color:var(--fg-soft); line-height:1.8; max-width:62ch; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; max-width:320px; }
+  .chips span{
+    font-size:12px; color:var(--fg-soft);
+    border:1px solid var(--line-strong); border-radius:100px; padding:4px 12px;
+    background:var(--bg-elevated); white-space:nowrap;
+  }
+  .tools-line{
+    margin-top:32px;
+    font-size:14px; color:var(--fg-dim); line-height:1.8;
+    background:var(--bg-elevated); padding:24px;
+    border-radius:8px; border-left:4px solid var(--accent);
+  }
+  .tools-line strong{ color:var(--fg); font-weight:700; display:block; margin-bottom:8px; }
+
+  /* ---------- Service ---------- */
+  .service-list{ display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+  .service-card{
+    background:var(--bg-elevated); padding:32px;
+    border-radius:12px; border:1px solid var(--line);
+  }
+  .service-card .num{ font-size:12px; font-weight:700; letter-spacing:0.14em; color:var(--fg-dim); display:block; margin-bottom:16px; }
+  .service-card h3{ font-size:22px; font-weight:700; margin-bottom:14px; color:var(--accent); }
+  .service-card p{ font-size:15px; color:var(--fg-soft); line-height:1.7; }
+  .quote-box{
+    margin-top:16px; padding:32px;
+    background:linear-gradient(90deg, var(--bg-elevated), #2c2925);
+    border:1px solid var(--line); border-radius:12px;
+  }
+  .quote-box strong{ display:block; color:var(--accent); font-size:16px; font-weight:700; margin-bottom:8px; }
+  .quote-box p{ font-size:15px; color:var(--fg-soft); line-height:1.7; }
+
+  /* ---------- FAQ ---------- */
+  .faq{ border-top:1px solid var(--line); }
+  .faq details{ border-bottom:1px solid var(--line); }
+  .faq summary{
+    list-style:none; cursor:pointer;
+    display:flex; justify-content:space-between; align-items:center; gap:20px;
+    padding:24px 4px; font-size:17px; font-weight:600;
+  }
+  .faq summary::-webkit-details-marker{ display:none; }
+  .faq summary::after{
+    content:"+"; font-size:22px; font-weight:400; color:var(--accent);
+    transition:transform .25s; flex-shrink:0;
+  }
+  .faq details[open] summary::after{ transform:rotate(45deg); }
+  .faq details p{ padding:0 4px 26px; font-size:15px; color:var(--fg-soft); line-height:1.8; max-width:70ch; }
+
+  /* ---------- Contact ---------- */
+  .contact{
+    margin:20px 0 60px; padding:clamp(72px, 9vw, 120px) var(--gutter);
+    text-align:center;
+    background:radial-gradient(120% 140% at 50% 0%, #34302a 0%, var(--bg-elevated) 58%);
+    border:1px solid var(--line);
+    border-radius:20px;
+  }
+  .contact-mascot{ display:block; width:110px; height:110px; margin:0 auto 12px; }
+  .contact-title{
+    font-size:clamp(34px, 6vw, 72px); font-weight:800;
+    letter-spacing:-0.03em; line-height:1.15; margin-bottom:22px;
+  }
+  .contact-title em{ font-style:normal; color:var(--accent); }
+  .contact-desc{ margin:0 auto; max-width:620px; font-size:16px; color:var(--fg-soft); line-height:1.8; }
+  .contact-links{ display:flex; gap:14px; justify-content:center; margin-top:36px; flex-wrap:wrap; }
+  .contact-links a{
+    font-size:16px; font-weight:700; padding:16px 40px;
+    border:1px solid var(--line-strong); border-radius:100px; transition:all .3s;
+  }
+  .contact-links a:hover{ border-color:var(--accent); color:var(--accent); background:rgba(232,177,58,0.05); }
+  .contact-links a.primary{ background:var(--accent); color:#1c1b1a; border-color:var(--accent); }
+  .contact-links a.primary:hover{ background:transparent; color:var(--accent); }
+  .social-links{ display:flex; gap:12px; justify-content:center; margin-top:24px; flex-wrap:wrap; }
+  .social-links a{
+    display:flex; align-items:center; gap:8px;
+    font-size:13px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--fg-dim); padding:10px 20px;
+    border:1px solid var(--line); border-radius:100px; transition:all .3s;
+  }
+  .social-links a:hover{ border-color:var(--accent); color:var(--accent); background:rgba(232,177,58,0.05); }
+  .social-links svg{ width:16px; height:16px; fill:currentColor; flex-shrink:0; }
+  .social-links .icon-swap{ position:relative; width:16px; height:16px; flex-shrink:0; display:inline-block; }
+  .social-links .icon-swap img{ position:absolute; top:0; left:0; width:16px; height:16px; transition:opacity .3s; }
+  .social-links .icon-swap img.hover-img{ opacity:0; }
+  .social-links a:hover .icon-swap img.default-img{ opacity:0; }
+  .social-links a:hover .icon-swap img.hover-img{ opacity:1; }
+
+  /* ---------- Footer ---------- */
   footer.wrap{
     border-top:1px solid var(--line);
-    padding-top:24px;
-    padding-bottom:24px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    font-size:12px;
-    letter-spacing:0.1em;
-    color:var(--fg-dim);
-    text-transform:uppercase;
+    padding-top:28px; padding-bottom:28px;
   }
-  .footer-brand{
-    display:flex;
-    align-items:center;
-    gap:10px;
+  .footer-row{
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:12px; letter-spacing:0.1em; color:var(--fg-dim); text-transform:uppercase;
   }
-  .footer-brand img{
-    width:28px;
-    height:28px;
-    display:block;
-  }
-  .contact-mascot{
-    display:block;
-    width:120px;
-    height:120px;
-    margin:0 auto 8px;
+  .footer-brand{ display:flex; align-items:center; gap:10px; }
+  .footer-brand img{ width:28px; height:28px; display:block; }
+  .seo-note{
+    margin-top:20px; font-size:12px; line-height:1.9; color:var(--fg-dim);
+    letter-spacing:0; text-transform:none;
   }
 
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1000px){
+    .works-grid{ grid-template-columns:repeat(2, 1fr); }
+    .about-grid{ grid-template-columns:1fr; gap:40px; }
+    .works-grid.is-featured .work-card:not(.is-hidden):first-child{ grid-column:1 / -1; grid-row:auto; aspect-ratio:16/9; }
+    .service-list{ grid-template-columns:1fr; }
+    .row{ grid-template-columns:1fr; gap:12px; }
+    .chips{ justify-content:flex-start; max-width:none; }
+  }
   @media (max-width: 860px){
     .nav-links{ display:none; }
-    .wrap{ padding:0 20px; }
+    .nav-mobile-cta{ display:inline-block; }
+    .nav{ padding:16px var(--gutter); }
+    .hero-inner{ flex-direction:column; align-items:flex-start; padding-top:110px; }
+    .contact-links a{ width:100%; max-width:320px; text-align:center; }
+    .footer-row{ flex-direction:column; gap:10px; }
+  }
+  @media (max-width: 640px){
     .works-grid{ grid-template-columns:1fr; }
-    .process-grid { grid-template-columns: repeat(2, 1fr); }
-    .service-list{ grid-template-columns:1fr; }
-    .hero{ padding-top:100px; }
-    .contact-links { flex-direction: column; align-items: center; }
-    .contact-links a { width: 100%; max-width: 300px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .hero-bg{ display:none; }
+    html{ scroll-behavior:auto; }
   }
 </style>
 </head>
@@ -679,65 +481,64 @@
   <nav class="nav">
     <a href="#top" class="logo"><img src="icons/logo.png" alt="spptudio" class="logo-img"></a>
     <div class="nav-links">
-      <a href="#works">포트폴리오</a>
-      <a href="#process">제작과정</a>
-      <a href="#offer">서비스안내</a>
-      <a href="#contact" class="nav-cta">빠른 문의하기</a>
+      <a href="#works">Work</a>
+      <a href="#about">About</a>
+      <a href="#process">Process</a>
+      <a href="#offer">Service</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact" class="nav-cta">문의하기</a>
     </div>
+    <a href="#contact" class="nav-mobile-cta">문의하기</a>
   </nav>
 </header>
 
+<!-- 1. HERO -->
+<section class="hero" id="top">
+  <iframe class="hero-bg" id="hero-bg"
+    src="https://player.vimeo.com/video/1255809408?background=1&autoplay=1&muted=1&loop=1&autopause=0"
+    allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"
+    title="spptudio 2026 reels" tabindex="-1" aria-hidden="true"></iframe>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <h1 class="hero-title"><img src="icons/logo.png" alt="spptudio" width="1294" height="276"></h1>
+      <p class="hero-tag">트렌디한 브랜드 비주얼,<br><em>생성형 AI 영상</em>으로 실현합니다.</p>
+      <p class="hero-sub">감각적인 브랜드 필름, 몰입감 높은 광고, SNS 숏폼 영상까지.</p>
+    </div>
+    <div class="hero-cta">
+      <button type="button" class="btn" id="reel-open">▶ 릴 보기</button>
+      <a href="#contact" class="btn primary">프로젝트 문의 ↗</a>
+    </div>
+  </div>
+</section>
+
+<div class="reel-modal" id="reel-modal" role="dialog" aria-modal="true" aria-label="spptudio reel">
+  <div class="reel-modal-inner">
+    <button type="button" class="reel-close" id="reel-close">닫기 ✕</button>
+    <div id="reel-slot"></div>
+  </div>
+</div>
+
 <main class="wrap">
 
-  <section class="hero" id="top">
-    <div class="hero-eyebrow">AI 비주얼 디렉팅 스튜디오</div>
-    <h1>트렌디한 브랜드 비주얼,<br><em>생성형 AI 영상</em>으로 실현합니다.</h1>
-    <p class="hero-sub">
-      감각적인 브랜드 필름, 몰입감 높은 광고, SNS 숏폼 영상까지.<br>
-      검증된 비주얼 디렉팅 역량과 AI 기술을 결합하여 압도적인 속도와 밀도의<br>
-      영상 컨텐츠를 제작하는 아티스트 <strong>spp(스프)</strong>입니다.
-    </p>
-    
-    <div class="hero-profile-tags">
-      <span>#3D캐릭터디자이너</span>
-      <span>#클립아트코리아_작가</span>
-      <span>#우리은행_DB생명_삼성전자_프로젝트참여</span>
-      <span>#AI_비주얼_아티스트</span>
-    </div>
-
-    <div class="hero-role">
-      <div><strong>제작 범위 —</strong> <span>브랜드 필름 · 상업 광고 · SNS 숏폼 · 뮤직비디오</span></div>
-      <div><strong>작업 영역 —</strong> <span>비주얼 디렉팅 · AI 비주얼 생성 · 모션 그래픽 · 편집 및 후반 작업</span></div>
-    </div>
-    
-    <div class="hero-cta">
-      <a href="#contact" class="btn primary">프로젝트 문의 / 오픈카톡 ↗</a>
-      <a href="#works" class="btn">포트폴리오 보기</a>
-    </div>
-  </section>
-
-  <p style="max-width:1000px; margin:0 0 64px; color:var(--fg-dim); font-size:13px; line-height:1.9;">
-    스프디오(spptudio)는 생성형 AI 기술을 기반으로 AI 영상 제작, AI 광고영상, AI 브랜드필름을 만드는 AI 비주얼 스튜디오입니다.<br>
-    AI 비주얼 아티스트 spp(스프)가 기획부터 비주얼 디렉팅, AI 이미지 생성, 모션 그래픽, 편집까지 전 과정을 직접 진행하며,<br>
-    SNS 숏폼 제작과 AI 뮤직비디오 등 다양한 생성형 AI 콘텐츠 제작 의뢰를 받고 있습니다.
-  </p>
-
-  <section class="section sub-section intro-video-section" id="intro-video">
-    <div class="intro-video-wrap">
-      <iframe class="intro-video" src="https://player.vimeo.com/video/1211577844?autoplay=1&muted=1&loop=1&background=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="spptudio | Brand Identity Motion"></iframe>
-    </div>
-  </section>
-
+  <!-- 3. WORK -->
   <section class="section" id="works">
+    <div class="sec-label">01 — WORK</div>
     <div class="section-head">
-      <h2 class="section-title">Portfolio</h2>
+      <h2 class="section-title">Selected Work</h2>
       <p class="section-note">마우스를 올리거나 터치하면 영상 미리보기가 재생됩니다.</p>
     </div>
 
-    <div class="works-grid">
+    <div class="filters" role="tablist" aria-label="작품 카테고리">
+      <button class="filter-btn is-on" data-filter="all">전체</button>
+      <button class="filter-btn" data-filter="mv">Music Video</button>
+      <button class="filter-btn" data-filter="brand">Brand Film</button>
+      <button class="filter-btn" data-filter="commercial">Commercial</button>
+      <button class="filter-btn" data-filter="etc">Film · Campaign</button>
+    </div>
 
+    <div class="works-grid" id="works-grid">
 
-      <a class="work-card" href="works/kkumui-moyang.html" style="background-image:url('https://i.vimeocdn.com/video/2219045550-2c92287b7f70478629d545fba18f383f3abdb43b243e8ccad25a9802023cb895-d?f=webp&amp;region=us')">
+      <a class="work-card" data-cat="mv" href="works/kkumui-moyang.html" style="background-image:url('https://i.vimeocdn.com/video/2219045550-2c92287b7f70478629d545fba18f383f3abdb43b243e8ccad25a9802023cb895-d?f=webp&amp;region=us')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1241099531?h=bf8725ab06&background=1&muted=1&loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="꿈의 모양 (Feat. 나란) — Steal Saturday"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -746,7 +547,7 @@
         </div>
       </a>
 
-      <a class="work-card" href="works/eomma-banchan.html" style="background-image:url('assets/eomma-banchan-thumbnail.jpg')">
+      <a class="work-card" data-cat="mv" href="works/eomma-banchan.html" style="background-image:url('assets/eomma-banchan-thumbnail.jpg')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1245140798?h=1b1bd1bf3d&amp;background=1&amp;muted=1&amp;loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="엄마가 보내준 반찬 — Steal Saturday"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -755,7 +556,7 @@
         </div>
       </a>
 
-      <a class="work-card" href="works/eve.html" style="background-image:url('https://vumbnail.com/1200106661.jpg')">
+      <a class="work-card" data-cat="mv" href="works/eve.html" style="background-image:url('https://vumbnail.com/1200106661.jpg')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1200106661?background=1&muted=1&loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="괜찮아, 함께니까 — 이브(EVE)"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -764,8 +565,7 @@
         </div>
       </a>
 
-
-      <a class="work-card" href="works/ridin-bass.html" style="background-image:url('https://vumbnail.com/1200097412.jpg')">
+      <a class="work-card" data-cat="brand" href="works/ridin-bass.html" style="background-image:url('https://vumbnail.com/1200097412.jpg')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1200097412?background=1&muted=1&loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="RIDIN' BASS"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -774,7 +574,7 @@
         </div>
       </a>
 
-      <a class="work-card" href="works/seojjok-haneul.html" style="background-image:url('https://vumbnail.com/1202789391.jpg')">
+      <a class="work-card" data-cat="mv" href="works/seojjok-haneul.html" style="background-image:url('https://vumbnail.com/1202789391.jpg')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1202789391?background=1&muted=1&loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="서쪽 하늘 이야기 — 소파 프로젝트"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -783,7 +583,7 @@
         </div>
       </a>
 
-      <a class="work-card" href="works/dewy-pop.html" style="background-image:url('https://vumbnail.com/1188567008.jpg')">
+      <a class="work-card" data-cat="commercial" href="works/dewy-pop.html" style="background-image:url('https://vumbnail.com/1188567008.jpg')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1188567008?background=1&muted=1&loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="Dewy Pop — Cosmetic Film"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -792,7 +592,7 @@
         </div>
       </a>
 
-      <a class="work-card" href="works/coco-tok.html" style="background-image:url('https://vumbnail.com/1188563673.jpg')">
+      <a class="work-card" data-cat="commercial" href="works/coco-tok.html" style="background-image:url('https://vumbnail.com/1188563673.jpg')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1188563673?background=1&muted=1&loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="Coco Tok — Tropical Ice Cream Motion"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -801,7 +601,7 @@
         </div>
       </a>
 
-      <a class="work-card" href="works/quiznos.html" style="background-image:url('https://i.vimeocdn.com/video/2173921143-420f5e25994f360f6137d77221eff1a1cb138edeb5d4b49bc19a518233043941-d_640x360?region=us')">
+      <a class="work-card" data-cat="commercial" href="works/quiznos.html" style="background-image:url('https://i.vimeocdn.com/video/2173921143-420f5e25994f360f6137d77221eff1a1cb138edeb5d4b49bc19a518233043941-d_640x360?region=us')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1205209452?background=1&muted=1&loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="Quiznos: A Toasted Moment (AI-Generated)"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -810,7 +610,7 @@
         </div>
       </a>
 
-      <a class="work-card" href="works/bensimon.html" style="background-image:url('https://vumbnail.com/1194954992.jpg')">
+      <a class="work-card" data-cat="brand" href="works/bensimon.html" style="background-image:url('https://vumbnail.com/1194954992.jpg')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1194954992?background=1&muted=1&loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="BENSIMON — Color arrives quietly"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -819,7 +619,7 @@
         </div>
       </a>
 
-      <a class="work-card" href="works/discarded-breath.html" style="background-image:url('https://vumbnail.com/1207246945.jpg')">
+      <a class="work-card" data-cat="etc" href="works/discarded-breath.html" style="background-image:url('https://vumbnail.com/1207246945.jpg')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1207246945?h=743bb75486&background=1&muted=1&loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="버려진 숨 — The Discarded Breath"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -828,7 +628,7 @@
         </div>
       </a>
 
-      <a class="work-card" href="works/eddy.html" style="background-image:url('https://vumbnail.com/1188567745.jpg')">
+      <a class="work-card" data-cat="etc" href="works/eddy.html" style="background-image:url('https://vumbnail.com/1188567745.jpg')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1188567745?background=1&muted=1&loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="Eddy — AI Short Film"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -837,7 +637,7 @@
         </div>
       </a>
 
-      <a class="work-card" href="works/lumen-rail.html" style="background-image:url('https://vumbnail.com/1200105933.jpg')">
+      <a class="work-card" data-cat="etc" href="works/lumen-rail.html" style="background-image:url('https://vumbnail.com/1200105933.jpg')">
         <iframe class="work-frame" data-src="https://player.vimeo.com/video/1200105933?background=1&muted=1&loop=1" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="Lumen Rail — Reveal Trailer"></iframe>
         <div class="work-arrow"></div>
         <div class="work-meta">
@@ -845,58 +645,116 @@
           <div class="work-title">Lumen Rail — Reveal Trailer</div>
         </div>
       </a>
-</div>
+
+    </div>
+
+    <div class="works-more" id="works-more">
+      <button class="btn" id="works-more-btn" type="button">전체 작품 보기 (12) ↓</button>
+    </div>
   </section>
 
-  <section class="section sub-section" id="process">
+  <!-- 4. ABOUT -->
+  <section class="section" id="about">
+    <div class="sec-label">02 — ABOUT</div>
+    <div class="about-grid">
+      <div class="about-text">
+        <h2 class="section-title">Who is spp</h2>
+        <p><strong>생성형 AI를 활용해 브랜드와 콘텐츠에 필요한 비주얼을 제작하는 AI 비주얼 디자이너</strong>입니다.</p>
+        <p>프로젝트의 목적을 이해하고 레퍼런스를 분석하여 비주얼 방향을 설계한 뒤, 프롬프트 제작부터 AI 이미지 및 영상 생성, 품질 관리, 후보정, 편집까지 제작 전 과정을 직접 수행합니다.</p>
+        <p>생성형 AI를 단순한 제작 도구가 아닌 비주얼 제작 프로세스의 일부로 활용하며, 프로젝트의 목적과 톤앤매너에 맞는 완성도 높은 비주얼 콘텐츠를 제작합니다.</p>
+      </div>
+      <dl class="fact-card">
+        <div class="fact-row"><dt>FIELD</dt><dd>AI 비주얼 디자이너</dd></div>
+        <div class="fact-row"><dt>PROCESS</dt><dd>레퍼런스 분석 · 프롬프트 설계<br>AI 이미지·영상 생성 · 후보정 · 편집</dd></div>
+        <div class="fact-row"><dt>TOOLS</dt><dd>Nano Banana · Midjourney · Seedance · Kling<br>Higgsfield · Magnific · Suno · ElevenLabs 등<br>프로젝트에 맞는 최신 생성형 AI 툴 활용</dd></div>
+        <div class="fact-row"><dt>EXPERIENCE</dt><dd>3D 캐릭터 디자이너 · 클립아트코리아 작가<br>우리은행 · DB생명 · 삼성전자 프로젝트 참여</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 6. PROCESS -->
+  <section class="section" id="process">
+    <div class="sec-label">03 — PROCESS</div>
     <div class="section-head">
       <h2 class="section-title">Process</h2>
     </div>
-
-    <div class="process-grid">
-      <div class="process-card"><span class="num">01</span><span class="title">방향성 조율</span></div>
-      <div class="process-card"><span class="num">02</span><span class="title">비주얼 개발</span></div>
-      <div class="process-card"><span class="num">03</span><span class="title">모션 생성</span></div>
-      <div class="process-card"><span class="num">04</span><span class="title">편집 &amp; 후반</span></div>
-      <div class="process-card"><span class="num">05</span><span class="title">최종 납품</span></div>
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>방향성 조율</h3><p>프로젝트의 목적과 레퍼런스를 분석해 비주얼 방향을 설계합니다.</p></div>
+      <div class="step"><span class="n">02</span><h3>비주얼 개발</h3><p>프롬프트를 설계하고 AI 이미지를 생성해 스타일이 일관된 비주얼을 만듭니다.</p></div>
+      <div class="step"><span class="n">03</span><h3>모션 생성</h3><p>확정된 비주얼을 AI 영상으로 생성해 움직이는 장면으로 만듭니다.</p></div>
+      <div class="step"><span class="n">04</span><h3>편집 &amp; 후반</h3><p>생성 결과물의 품질을 관리하고 후보정과 편집으로 완성도를 높입니다.</p></div>
+      <div class="step"><span class="n">05</span><h3>최종 납품</h3><p>완성된 영상을 최종본으로 전달합니다.</p></div>
     </div>
-
     <div class="tools-line">
       <strong>Core Tools</strong>
-      Midjourney · Kling · Seedance · Premiere · After Effects · Photoshop 등 최첨단 생성형 AI 인프라와 프로페셔널 편집 툴을 결합하여 작업합니다.
+      Nano Banana · Midjourney · Seedance · Kling · Higgsfield · Magnific · Suno · ElevenLabs 등, 프로젝트에 가장 적합한 최신 생성형 AI 툴을 그때그때 선택하고 Adobe Creative Cloud · Blender · CapCut 등 제작·편집 툴과 결합하여 작업합니다.
     </div>
   </section>
 
-  <section class="section sub-section" id="offer">
+  <!-- 7. SERVICE -->
+  <section class="section" id="offer">
+    <div class="sec-label">04 — SERVICE</div>
     <div class="section-head">
       <h2 class="section-title">Service</h2>
     </div>
-
     <div class="service-list">
       <div class="service-card">
+        <span class="num">01</span>
         <h3>Brand Film</h3>
         <p>브랜드의 정체성과 무드를 시각화합니다. 런칭 캠페인, 웹사이트 메인 등에 필요한 고감도 비주얼 중심 영상 콘텐츠를 설계합니다.</p>
       </div>
       <div class="service-card">
+        <span class="num">02</span>
         <h3>Commercial / SNS</h3>
         <p>전환율을 높이는 세련된 트렌드의 상업 광고와 제품 홍보용 숏폼을 제작합니다. 핵심 카피와 비주얼 톤을 일치시킵니다.</p>
       </div>
       <div class="service-card">
+        <span class="num">03</span>
         <h3>Music Video</h3>
         <p>음악의 세계관에 걸맞은 초현실적이고 밀도 높은 아트 비주얼을 AI 기술을 통해 압도적인 스케일로 연출합니다.</p>
       </div>
     </div>
-
     <div class="quote-box">
       <strong>의뢰 가이드 (How to Start)</strong>
       <p>프로젝트의 목적, 대략적인 분량, 참고할 만한 레퍼런스 링크나 영상을 공유해 주시면 작업 범위와 예산안에 맞춰 가장 효율적인 제작 플랜을 제안해 드립니다.</p>
     </div>
   </section>
 
+  <!-- 8. FAQ -->
+  <section class="section" id="faq">
+    <div class="sec-label">05 — FAQ</div>
+    <div class="section-head">
+      <h2 class="section-title">자주 묻는 질문</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>견적은 어떻게 산정되나요?</summary>
+        <p>프로젝트마다 목적, 분량, 레퍼런스 수준이 달라 고정 가격표 없이 문의를 통해 개별 안내드리고 있습니다. 문의 시 공유해 주신 내용을 바탕으로 작업 범위와 예산안을 제안드립니다.</p>
+      </details>
+      <details>
+        <summary>의뢰는 어떻게 시작하나요?</summary>
+        <p>카카오톡 오픈채팅 또는 이메일(spptudio@gmail.com)로 프로젝트 목적, 대략적인 분량, 참고할 레퍼런스를 보내주세요. 확인 후 답변드립니다.</p>
+      </details>
+      <details>
+        <summary>어떤 영상을 제작하나요?</summary>
+        <p>브랜드 필름, 상업 광고, SNS 숏폼, 뮤직비디오를 제작합니다. 기획과 비주얼 디렉팅부터 AI 이미지 생성, 모션, 편집까지 전 과정을 직접 진행합니다.</p>
+      </details>
+      <details>
+        <summary>어떤 툴로 작업하나요?</summary>
+        <p>Nano Banana, Midjourney, Seedance, Kling, Higgsfield, Magnific, Suno, ElevenLabs 등 프로젝트에 가장 적합한 최신 생성형 AI 툴을 그때그때 선택하고, Adobe Creative Cloud, Blender, CapCut 등 제작·편집 툴과 결합해 작업합니다.</p>
+      </details>
+      <details>
+        <summary>아이디어가 아직 정리되지 않았는데 문의해도 되나요?</summary>
+        <p>네. 아이디어 스케치 단계의 편안한 대화도 환영합니다.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- 9. CONTACT -->
   <section class="contact" id="contact">
-    <img src="assets/mascot-pen.png" alt="spptudio 캐릭터" class="contact-mascot" width="120" height="120">
-    <h2 class="contact-title">프로젝트 문의하기</h2>
-    <p style="margin:0 auto 24px; text-align:center; max-width:700px; color:#bdbab3; font-size: 16px;">
+    <img src="assets/mascot-pen.png" alt="spptudio 캐릭터" class="contact-mascot" width="110" height="110">
+    <h2 class="contact-title">프로젝트 <em>문의하기</em></h2>
+    <p class="contact-desc">
       메시지나 이메일을 남겨주시면 확인 후 신속하게 답변드리겠습니다.<br>
       아이디어 스케치 단계의 편안한 대화도 환영합니다.
     </p>
@@ -920,42 +778,100 @@
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
         YouTube
       </a>
-
     </div>
   </section>
 
 </main>
 
 <footer class="wrap">
-  <div class="footer-brand">
-    <img src="assets/mascot-face.png" alt="spptudio 캐릭터" width="28" height="28">
-    <span>spptudio © 2026</span>
+  <div class="footer-row">
+    <div class="footer-brand">
+      <img src="assets/mascot-face.png" alt="spptudio 캐릭터" width="28" height="28">
+      <span>spptudio © 2026</span>
+    </div>
+    <span>Visual Artist</span>
   </div>
-  <span>Visual Artist</span>
 </footer>
 
 <script>
+  /* 작품 카드: 호버/터치 시 미리보기 */
   document.querySelectorAll('.work-card').forEach(card => {
     const frame = card.querySelector('.work-frame');
     const src = frame.getAttribute('data-src');
     let loaded = false;
-
     const activate = () => {
-      if (!loaded) {
-        frame.src = src;
-        loaded = true;
-      }
+      if (!loaded) { frame.src = src; loaded = true; }
       card.classList.add('is-active');
     };
-
-    const deactivate = () => {
-      card.classList.remove('is-active');
-    };
-
+    const deactivate = () => card.classList.remove('is-active');
     card.addEventListener('mouseenter', activate);
     card.addEventListener('mouseleave', deactivate);
     card.addEventListener('touchstart', activate, { passive: true });
   });
+
+  /* 카테고리 필터 + 더보기 (홈에는 6개만 노출) */
+  (function(){
+    const INITIAL = 6;
+    const grid = document.getElementById('works-grid');
+    const cards = Array.from(grid.querySelectorAll('.work-card'));
+    const btns = document.querySelectorAll('.filter-btn');
+    const moreWrap = document.getElementById('works-more');
+    const moreBtn = document.getElementById('works-more-btn');
+    let current = 'all';
+    let expanded = false;
+
+    function render(){
+      let shown = 0;
+      cards.forEach(c => {
+        const match = current === 'all' || c.dataset.cat === current;
+        let visible = match;
+        if (current === 'all' && !expanded) visible = match && shown < INITIAL;
+        c.classList.toggle('is-hidden', !visible);
+        if (visible) shown++;
+      });
+      moreWrap.hidden = !(current === 'all' && !expanded);
+      grid.classList.toggle('is-featured', current === 'all');
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => {
+      current = b.dataset.filter;
+      btns.forEach(x => x.classList.toggle('is-on', x === b));
+      render();
+    }));
+    moreBtn.addEventListener('click', () => { expanded = true; render(); });
+    render();
+  })();
+
+  /* 히어로 Vimeo 배경: 재생이 시작되면 페이드인 (실패하면 포스터 이미지 유지) */
+  (function(){
+    const f = document.getElementById('hero-bg');
+    const show = () => f.classList.add('is-playing');
+    function init(){
+      try { new Vimeo.Player(f).on('play', show); } catch(e) {}
+    }
+    if (window.Vimeo) init();
+    else {
+      const s = document.createElement('script');
+      s.src = 'https://player.vimeo.com/api/player.js';
+      s.onload = init;
+      document.head.appendChild(s);
+    }
+  })();
+
+  /* 릴 전체 보기 모달 (소리 포함) */
+  (function(){
+    const modal = document.getElementById('reel-modal');
+    const slot = document.getElementById('reel-slot');
+    const open = () => {
+      slot.innerHTML = '<iframe src="https://player.vimeo.com/video/1255813549?autoplay=1&title=0&byline=0&portrait=0" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" title="spptudio reel"></iframe>';
+      modal.classList.add('is-open');
+    };
+    const close = () => { modal.classList.remove('is-open'); slot.innerHTML = ''; };
+    document.getElementById('reel-open').addEventListener('click', open);
+    document.getElementById('reel-close').addEventListener('click', close);
+    modal.addEventListener('click', e => { if (e.target === modal) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  })();
 </script>
 
 </body>
