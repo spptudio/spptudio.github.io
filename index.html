@@ -117,6 +117,13 @@
     position:fixed; top:0; left:0; right:0;
     z-index:100;
     background:transparent;
+    border-bottom:1px solid transparent;
+    transition:background .25s ease, border-color .25s ease;
+  }
+  header.is-scrolled{
+    background:rgba(28,27,26,0.92);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border-bottom-color:var(--line);
   }
   .nav{
     display:flex; align-items:center; justify-content:space-between;
@@ -794,6 +801,19 @@
 </footer>
 
 <script>
+  /* 헤더: 릴(히어로) 영역을 지나면 배경을 깔아 본문과 겹치지 않게 */
+  (function(){
+    const header = document.querySelector('header');
+    const hero = document.querySelector('.hero');
+    if (!header || !hero) return;
+    const update = () => {
+      header.classList.toggle('is-scrolled', hero.getBoundingClientRect().bottom <= header.offsetHeight);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  })();
+
   /* 작품 카드: 호버/터치 시 미리보기 */
   document.querySelectorAll('.work-card').forEach(card => {
     const frame = card.querySelector('.work-frame');
