@@ -69,9 +69,10 @@
 }
 </script>
 
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/favicon-180-v2.png">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/favicon-180-v2.png?v=3">
 <style>
   :root{
     --bg: #1c1b1a;
@@ -121,6 +122,8 @@
     display:flex; align-items:center; justify-content:space-between;
     padding:20px var(--gutter); max-width:var(--maxw); margin:0 auto;
   }
+  .logo{ display:flex; align-items:center; gap:10px; }
+  .logo-symbol{ height:34px; width:auto; display:block; filter:drop-shadow(0 1px 8px rgba(0,0,0,0.45)); }
   .logo-img{ height:34px; width:auto; display:block; filter:drop-shadow(0 1px 8px rgba(0,0,0,0.45)); }
   .nav-links{ display:flex; gap:32px; align-items:center; }
   .nav-links a{
@@ -403,7 +406,6 @@
     border:1px solid var(--line);
     border-radius:20px;
   }
-  .contact-mascot{ display:block; width:110px; height:110px; margin:0 auto 12px; }
   .contact-title{
     font-size:clamp(34px, 6vw, 72px); font-weight:800;
     letter-spacing:-0.03em; line-height:1.15; margin-bottom:22px;
@@ -443,7 +445,7 @@
     font-size:12px; letter-spacing:0.1em; color:var(--fg-dim); text-transform:uppercase;
   }
   .footer-brand{ display:flex; align-items:center; gap:10px; }
-  .footer-brand img{ width:28px; height:28px; display:block; }
+  .footer-brand img{ width:auto; height:28px; display:block; }
   .seo-note{
     margin-top:20px; font-size:12px; line-height:1.9; color:var(--fg-dim);
     letter-spacing:0; text-transform:none;
@@ -479,7 +481,7 @@
 
 <header>
   <nav class="nav">
-    <a href="#top" class="logo"><img src="icons/logo.png" alt="spptudio" class="logo-img"></a>
+    <a href="#top" class="logo"><img src="icons/symbol.svg?v=3" alt="" class="logo-symbol" width="84" height="62"><img src="icons/logo.svg?v=3" alt="spptudio" class="logo-img"></a>
     <div class="nav-links">
       <a href="#works">Work</a>
       <a href="#about">About</a>
@@ -501,7 +503,7 @@
 
   <div class="hero-inner">
     <div class="hero-copy">
-      <h1 class="hero-title"><img src="icons/logo.png" alt="spptudio" width="1294" height="276"></h1>
+      <h1 class="hero-title"><img src="icons/logo.svg?v=3" alt="spptudio" width="1294" height="276"></h1>
       <p class="hero-tag">트렌디한 브랜드 비주얼,<br><em>생성형 AI 영상</em>으로 실현합니다.</p>
       <p class="hero-sub">감각적인 브랜드 필름, 몰입감 높은 광고, SNS 숏폼 영상까지.</p>
     </div>
@@ -752,7 +754,6 @@
 
   <!-- 9. CONTACT -->
   <section class="contact" id="contact">
-    <img src="assets/mascot-pen.png" alt="spptudio 캐릭터" class="contact-mascot" width="110" height="110">
     <h2 class="contact-title">프로젝트 <em>문의하기</em></h2>
     <p class="contact-desc">
       메시지나 이메일을 남겨주시면 확인 후 신속하게 답변드리겠습니다.<br>
@@ -786,7 +787,7 @@
 <footer class="wrap">
   <div class="footer-row">
     <div class="footer-brand">
-      <img src="assets/mascot-face.png" alt="spptudio 캐릭터" width="28" height="28">
+      <img src="icons/symbol.svg?v=3" alt="" width="38" height="28">
       <span>spptudio © 2026</span>
     </div>
     <span>Visual Artist</span>
